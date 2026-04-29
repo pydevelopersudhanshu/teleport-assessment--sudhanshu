@@ -1,40 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# Teleport Flights — Flight Schedule Management
 
-## Getting Started
+A production-grade internal ops tool for viewing, filtering, searching, and managing flight schedules. Built with Next.js (Pages Router), Material UI v9, and react-window for virtualized rendering of 200 flight records.
 
-First, run the development server:
+## Tech Stack
+
+- **Framework**: Next.js 16 (Pages Router)
+- **UI**: Material UI v9 + Emotion
+- **Date handling**: dayjs + MUI X Date Pickers
+- **Virtualization**: react-window + react-virtualized-auto-sizer
+- **Language**: TypeScript
+
+## Features
+
+- ✅ Virtual scrolling — smooth rendering of all 200 records with react-window
+- ✅ Inline editing — STD, STA, Start Date, End Date editable per row
+- ✅ Async save simulation — 700ms delay, 20% failure rate, loading spinner, error indicator
+- ✅ Status toggle — Active/Inactive switch with immediate local state update
+- ✅ Delete single or bulk delete with multi-select checkboxes
+- ✅ Filters (AND logic): date range, days of operation, status, AOC, body type
+- ✅ Full-text search across flight number, origin, destination
+- ✅ Clear All filters button with active filter count badge
+- ✅ Dark aviation-themed UI with DM Mono + Syne typography
+
+## Setup
 
 ```bash
+# Install dependencies
+npm install
+
+# Run development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## Build
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+```bash
+npm run build
+npm start
+```
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+/
+├── components/
+│   ├── Filters.tsx      # Filter bar (search, date range, dropdowns, day toggles)
+│   ├── FlightRow.tsx    # Individual row with inline edit, status toggle, delete
+│   └── FlightTable.tsx  # Virtualized table with header, bulk actions
+├── constants/
+│   └── flights.json     # 200 flight records
+├── hooks/
+│   └── useFlights.ts    # Core state: filtering, CRUD, selection
+├── pages/
+│   ├── _app.tsx         # MUI ThemeProvider + LocalizationProvider
+│   ├── _document.tsx    # HTML document shell
+│   └── index.tsx        # Main page with header stats
+├── styles/
+│   └── globals.css      # Reset + custom scrollbar
+└── types/
+    └── flight.ts        # Flight TypeScript interface
+```
 
-## Learn More
+## Data
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+All operations are client-side. The `flights.json` is imported once at build time and loaded into React state. No backend required.

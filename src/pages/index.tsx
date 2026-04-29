@@ -1,78 +1,147 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import flightsData from "../constants/flights.json";
+import FlightTable from "../components/FlightTable";
+import { Flight } from "../types/flight";
+import Head from "next/head";
+import { Box, Typography } from "@mui/material";
+import AirplanemodeActiveIcon from "@mui/icons-material/AirplanemodeActive";
 
 export default function Home() {
+  const flights: Flight[] = flightsData.flights as Flight[];
+
   return (
-    <div
-      className={`${geistSans.className} ${geistMono.className} flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black`}
-    >
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <Head>
+        <title>Teleport Flights — Schedule Management</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+          rel="stylesheet"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the index.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </Head>
+
+      <Box
+        sx={{
+          minHeight: "100vh",
+          background: "#060d1a",
+          backgroundImage: `
+            radial-gradient(ellipse 80% 50% at 50% -10%, rgba(82,196,255,0.08) 0%, transparent 60%),
+            radial-gradient(ellipse 40% 30% at 80% 60%, rgba(82,196,255,0.04) 0%, transparent 50%)
+          `,
+          display: "flex",
+          flexDirection: "column",
+          height: "100vh",
+          overflow: "hidden",
+        }}
+      >
+        {/* Header */}
+        <Box
+          sx={{
+            px: 3,
+            py: 2,
+            borderBottom: "1px solid rgba(82,196,255,0.1)",
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+            flexShrink: 0,
+            background: "rgba(6,13,26,0.8)",
+            backdropFilter: "blur(12px)",
+          }}
+        >
+          <Box
+            sx={{
+              width: 36,
+              height: 36,
+              borderRadius: "10px",
+              background: "linear-gradient(135deg, #52c4ff 0%, #1a6fa8 100%)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs/pages/getting-started?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <AirplanemodeActiveIcon sx={{ fontSize: 20, color: "#060d1a" }} />
+          </Box>
+
+          <Box>
+            <Typography
+              sx={{
+                fontFamily: "'Syne', sans-serif",
+                fontWeight: 800,
+                fontSize: "18px",
+                color: "#e8f4fd",
+                letterSpacing: "-0.02em",
+                lineHeight: 1,
+              }}
+            >
+              TELEPORT
+            </Typography>
+            <Typography
+              sx={{
+                fontFamily: "'DM Mono', monospace",
+                fontSize: "10px",
+                color: "rgba(82,196,255,0.6)",
+                letterSpacing: "0.15em",
+                textTransform: "uppercase",
+              }}
+            >
+              Flight Schedule Management
+            </Typography>
+          </Box>
+
+          <Box sx={{ ml: "auto", display: "flex", gap: 3 }}>
+            {[
+              { label: "Total Flights", value: flights.length },
+              {
+                label: "Active",
+                value: flights.filter((f) => f.status === "Active").length,
+              },
+              {
+                label: "Routes",
+                value: new Set(flights.map((f) => `${f.origin}-${f.destination}`)).size,
+              },
+            ].map((stat) => (
+              <Box key={stat.label} sx={{ textAlign: "right" }}>
+                <Box
+                  sx={{
+                    fontFamily: "'Syne', sans-serif",
+                    fontWeight: 700,
+                    fontSize: "20px",
+                    color: "#52c4ff",
+                    lineHeight: 1,
+                  }}
+                >
+                  {stat.value}
+                </Box>
+                <Box
+                  sx={{
+                    fontFamily: "'DM Mono', monospace",
+                    fontSize: "9px",
+                    color: "rgba(255,255,255,0.3)",
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                    mt: 0.3,
+                  }}
+                >
+                  {stat.label}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+
+        {/* Main content */}
+        <Box
+          sx={{
+            flex: 1,
+            px: 3,
+            py: 2,
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
+          }}
+        >
+          <FlightTable initialData={flights} />
+        </Box>
+      </Box>
+    </>
   );
 }
